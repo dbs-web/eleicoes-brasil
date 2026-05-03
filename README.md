@@ -20,6 +20,9 @@ O processo é o seguinte:
 - Para cada arquivo interno, processá-lo (identificar cabeçalho, limpar)
 - Juntar todos os resultados em um arquivo
 
+Também tem esse link do TSE para baixar dados:
+https://dadosabertos.tse.jus.br/
+Exemplo: https://cdn.tse.jus.br/estatistica/sead/odsele/consulta_cand/consulta_cand_2024.zip
 
 ## Normalização
 

@@ -262,8 +262,8 @@ class Extractor:
             return {"downloaded": False, "filename": filename}
 
         url = self.url(year)
-        file_data = download_file(url, progress=True, chunk_size=256 * 1024, user_agent="Mozilla/4")
-        rename_file(file_data.uri, filename)
+        # Write directly to the destination file to avoid temp-file rename issues on Windows
+        download_file(url, filename=str(filename), progress=True, chunk_size=256 * 1024, user_agent="Mozilla/4")
         return {"downloaded": True, "filename": filename}
 
     def extract_state_from_filename(self, filename):
@@ -305,7 +305,11 @@ class Extractor:
                         field.nome_tse: field.nome_final or field.nome_tse
                         for field in header_meta["year_fields"]
                     }
-                    year_fields = [field_map[field_name] for field_name in row]
+                    # Handle known TSE header variations not reflected in header files
+                    if "NM_EMAIL" in field_map and "DS_EMAIL" not in field_map:
+                        field_map["DS_EMAIL"] = field_map["NM_EMAIL"]
+                    # Map unknown headers to themselves so we don't crash; they will be ignored later
+                    year_fields = [field_map.get(field_name, field_name) for field_name in row]
                     convert_function = self.convert_row(year_fields, final_fields)
                     continue
 
@@ -558,7 +562,7 @@ class VotacaoZonaExtractor(Extractor):
             (
                 row.codigo_situacao_candidatura,
                 row.situacao_candidatura,
-            ): row.nova_situacao_candidatura
+            ): getattr(row, 'nova_situacao_candidatura', None) or getattr(row, 'nova_descricao_situacao_candidatura')
             for row in rows.import_from_csv(
                 settings.HEADERS_PATH / f"situacao_candidatura.csv",
             )
